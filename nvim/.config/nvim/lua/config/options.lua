@@ -1,6 +1,32 @@
 -- Options are automatically loaded before lazy.nvim startup
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
+
+-- Make node discoverable when Neovim is started outside a login shell.
+--
+-- node is managed by fnm, whose PATH entry points at a per-shell temp dir
+-- (~/.local/state/fnm_multishells/<pid>_<id>/bin). Neovide runs with
+-- `fork = true`, so once the launching shell exits that directory is deleted
+-- and every node-based LSP (vtsls, pyright, tailwindcss, jsonls, eslint,
+-- emmet) dies with exit code 127. With no LSP attached, LazyVim never creates
+-- the buffer-local `gd`/`gD` mappings, so the keys appear to do nothing.
+-- Fall back to fnm's stable "default" alias instead: prepend it when node is
+-- missing, append it when node already resolves so the shell's choice wins.
+do
+  local fnm_bin = vim.fn.expand("~/.local/share/fnm/aliases/default/bin")
+  if vim.fn.executable(fnm_bin .. "/node") == 1 then
+    local path = vim.env.PATH or ""
+    local parts = vim.split(path, ":", { plain = true })
+    if not vim.tbl_contains(parts, fnm_bin) then
+      if vim.fn.executable("node") == 1 then
+        vim.env.PATH = path .. ":" .. fnm_bin
+      else
+        vim.env.PATH = fnm_bin .. ":" .. path
+      end
+    end
+  end
+end
+
 vim.g.lazyvim_ts_lsp = "vtsls"
 vim.g.lazyvim_python_lsp = "pyright"
 vim.g.lazyvim_python_ruff = "ruff"
@@ -15,7 +41,7 @@ vim.g.lazyvim_prettier_needs_config = false
 if vim.g.neovide then
   -- Live font (config.toml also sets this; guifont wins at runtime and makes
   -- Cmd +/- zoom actually change the size). Format: "Family:h<size>".
-  vim.o.guifont = "JetBrainsMono Nerd Font Mono,Noto Sans CJK SC:h16"
+  vim.o.guifont = "IosevkaTerm Nerd Font Propo,Noto Sans CJK SC:h16"
 
   -- A little breathing room around the grid feels nicer in a native GUI window.
   vim.g.neovide_padding_top = 8

@@ -4,6 +4,9 @@ return {
     opts = {
       picker = {
         sources = {
+          projects = {
+            dev = { "~/projects", "~/Projects/works" },
+          },
           files = {
             hidden = true,
           },

@@ -42,7 +42,7 @@ if vim.g.neovide then
   end
 
   local function set_neovide_font_size(size)
-    vim.o.guifont = ("JetBrainsMono Nerd Font Mono,Noto Sans CJK SC:h%d"):format(size)
+    vim.o.guifont = ("IosevkaTerm Nerd Font Propo,Noto Sans CJK SC:h%d"):format(size)
   end
 
   vim.keymap.set({ "n", "i", "v", "c" }, "<D-=>", function()
