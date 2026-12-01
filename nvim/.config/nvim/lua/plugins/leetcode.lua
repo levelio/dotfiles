@@ -11,7 +11,7 @@ return {
       "MunifTanjim/nui.nvim",
     },
     opts = {
-      lang = "python3",
+      lang = "typescript",
       cn = { enabled = true }, -- 用力扣国内站
       storage = {
         -- 题目文件落到这里，方便 git 管理刷题记录
